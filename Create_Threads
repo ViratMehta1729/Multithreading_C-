@@ -1,0 +1,17 @@
+1. When we start multiple thread at the same time, it doesn't guarantee which thread will start first. OS Thread Management is resposbile for creating one and OS scheduler scheduling it.
+
+2. thread t1(fun, variables, ..); // directly give function
+
+3. thread t2(lambda fun, ..); // use lambda function, from outside or inside
+
+4. thread t3(&class::fun, &obj, ..); // using class, always require object as fun is non static
+
+5. thread t4(&class::fun, ..); // if fun is static then directly pass the fun address.
+
+6. Lambda function 
+
+auto fun = [](int x, int y)
+{
+    return x+y;
+};
+
