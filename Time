@@ -1,1 +1,25 @@
+Namespace is a method by which you can group classes, function etc.
+std - namespace for STL library
+chrono is namespace inside std
+high_resolution_time is a class
+now is a static method
+-------------------------------------------------------------------------
 
+#include <bits/stdc++.h>   // universal header
+#include <thread>   // header for thread
+#include <chrono>  //header for chrono
+using namespace std;   // namespace
+using namespace std::chrono; //namespace
+int main() {
+
+    auto starttime = high_resolution_clock::now();  // start time
+    int cnt =0;
+    for(int i =0;i<1e9; i++)
+    {
+        cnt++;
+    }
+    auto endtime = high_resolution_clock::now(); // end time
+    auto time_duration = duration_cast<microseconds>(endtime- starttime);  // can be typecasted to seconds as well
+    cout<<time_duration.count()/1e6;  // duration
+    return 0;
+}
