@@ -1,2 +1,1 @@
-# Multithreading_C-
-Snippet for multithreading 
+1. Use c++11 to use thread header.
