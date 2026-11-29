@@ -1,0 +1,51 @@
+1. unique_lock - Your destructor will make sure, it release the lock if any.
+--------------Syntax-------------------
+
+mutex m;
+unique_lock<mutex> lock(m); // lock is object and lock is acquired during intilization.
+unique_lock<mutex> lock(m, adopt_lock); // lock was already acquired
+unique_lock<mutex> lock(m, defer_lock); // expliclity apply to lock
+
+unique_lock<mutex> lock(m, try_to_lock); // non blocking lock, resume if not able to lock it
+
+lock.lock() //locking
+lock.unlock() //unlocking
+lock.owns_lock() // true or false;
+lock.try_lock_for(second()) // try to lock timed_mutex
+
+// Destructor will unlock the acquired mutex
+
+
+-------------------------code---------------------
+
+#include <bits/stdc++.h>
+
+using namespace std;
+using namespace std::chrono;
+
+recursive_mutex m;
+void fun(int id)
+{
+    unique_lock<recursive_mutex> lock(m, try_to_lock);
+    if(lock.owns_lock())
+    {
+      for(int i =0; i<10; i++)
+      {
+          cout<<"thread_is_running and ID: "<<id<<endl;
+      }
+      this_thread::sleep_for(seconds(10));
+    }
+    else
+    {
+      cout<<"thread_exit"<<id<<endl;
+    }
+}
+
+int main()
+{
+  thread t1(fun, 1);
+  thread t2(fun, 2);
+  t1.join();
+  t2.join();
+  return 0;
+}
