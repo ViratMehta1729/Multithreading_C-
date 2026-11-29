@@ -1,0 +1,64 @@
+1. Mutex - Mutual Exclusion
+2. Mutex is used when two thread trying to modify the same variable. (accessing the same variable is okay but not modifying).
+3. Mutex Syntax given below
+#include <mutex>
+mutex m;
+
+m.lock(); //lock, other threads will wait.
+critical section;
+m.unlock();  // unlock
+
+----------------------
+
+----------Code ------
+
+#include <bits/stdc++.h>
+#include <thread>
+#include <mutex>
+
+using namespace std;
+
+int ans = 0;
+mutex m;
+void sum(int x) // API can be bombarded by multiple threads
+{
+  m.lock();
+  ans+=x;
+  m.unlock();
+}
+int main()
+{
+    thread t1(sum, 10);
+    thread t2(sum, 20);
+    t1.join();
+    t2.join();
+    cout<<ans;
+  return 0;
+}
+
+---------------------------
+
+4. Non blocking mutex syntax
+m.try_lock() // true if acquired, else return false
+
+5. Non blocking try_lock function
+try_lock(m1, m2, m3, ...);
+It return -1 if passes then after critical section we have to individually unlock all mutexs.
+But if it fails, then it gives index of mutex which is not able to get lock. Alos, locked mutex prior to failed one will unlocked automatically.
+
+5. Timer lock
+
+timed_mutex m;
+m.try_lock_for(seconds(10)); // It will wait for 10 seconds if it is able to acquire the lock it will return true else false.
+
+
+6. Recursive mutex
+
+recursive_mutex m;
+m.lock() or m.try_lock(); // It will try to lock if it is not able to then it either throws system::error or false so better to catch the error in try_catch.
+
+
+
+
+
+
