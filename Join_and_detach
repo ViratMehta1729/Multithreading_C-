@@ -1,0 +1,30 @@
+1. join() - Parent wait for thread to finish
+2. detach() - Parent can resume without waiting. (Make sure, parent is not main else your program dies).
+3. join() and detach() makes the thread object non joinable which is important else during destructor call of thread object, It will terminate the whole process.
+4. use .joinable() to identify is thread is still joinable or not then perform op like join or detach  - Optional
+
+
+------------------------------------------------------------------------------
+#include <bits/stdc++.h>
+#include <chrono>
+#include <thread>
+using namespace std;
+using namespace std::chrono;
+
+void fun(int x)
+{
+    while(x--)
+    {
+      cout<<"thread is running"<<endl;
+    }
+    this_thread::sleep_for(seconds(5));
+}
+
+int main()
+{
+    cout<<"main starts"<<endl;
+    thread t1(fun, 10);
+    t1.join(); // thread wait - parent threads is waiting or blocked
+    cout<<"end main"<<endl;
+    return 0;
+}
