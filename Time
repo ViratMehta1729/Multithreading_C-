@@ -3,6 +3,7 @@ std - namespace for STL library
 chrono is namespace inside std
 high_resolution_time is a class
 now is a static method
+this_thread::sleep_for(seconds(5)); - Make thread wait for 5 seconds
 -------------------------------------------------------------------------
 
 #include <bits/stdc++.h>   // universal header
