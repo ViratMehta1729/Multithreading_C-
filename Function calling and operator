@@ -1,0 +1,94 @@
+Function can be used denoted in multple way [optional]
+
+1. Normal function
+
+int fun(int x, int y)
+{
+    return x+y;
+}
+
+fun(2, 3);
+
+2. Lambda function
+
+auto fun = [](int x, int y)   // [] captures ; [&] by reference ; [=] by value
+{
+  return x+ y;
+};
+
+fun(2, 3);
+
+3. Function pointer
+
+int fun(int x, int y) 
+{
+    return x+y;
+}
+
+int (*add)(int, int) = fun;
+add(2, 3);
+
+
+4. Function STL library
+
+int fun(int x, int y) 
+{
+    return x+y;
+}
+
+function<int(int, int)> add = fun;
+add(2,3);
+
+5. Operator overloading
+
+Class Add{
+  public:
+    int val;
+    ADD(int x)
+    {
+      this->val = x;
+    }
+    Add operator+(Add& b)
+    {
+        return Add(this->val + b.val);
+    }
+}
+
+----------------------------------Code ----------------------------------------
+
+#include<bits/stdc++.h>
+
+using namespace std;
+int add(int x, int y)
+{
+  return x+y;
+}
+class ADD{
+  public:
+  int val;
+  ADD(int k)
+  {
+    this->val = k;
+  }
+  ADD operator+(ADD& y)
+  {
+      return ADD(y.val + this->val);
+  }
+};
+int main()
+{
+  cout<<add(2,3)<<endl;
+  auto add1= [](auto x, auto y)
+  {
+      return x +y; 
+  };
+  cout<<add1(2, 3)<<endl;
+  ADD a(2);
+  ADD b(3);
+  ADD c = a+b;
+  cout<<c.val<<" "<<a.val<<" "<<b.val<<endl;
+  int (*add2)(int, int) = add;
+  cout<<add2(2, 3)<<endl;
+  function<int(int, int)> add3 = add;
+  cout<<add3(2, 3)<<endl;
+}
