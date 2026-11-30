@@ -1,0 +1,61 @@
+Condition Variable is used to notify other waiting thread to resume and execute
+
+1. Syntax
+condition_variable cv;
+mutex m;
+unique_lock<mutex> lock(m);
+cv.wait(lock); // wait till it wakes up and acquire the lock. It doesn't handle spurious wake up
+cv.wait(lock, [](){
+return condition matches? true : false;
+})  // wait till it wakes up and acquire the lock and check the condition if it satisfy, it will proceed else it will again go in wait. Take care of spurious wake up.
+
+Below code is similar 
+
+while(condition)
+{
+  cv.wait(lock);
+} // wait till it wakes up and acquire the lock and check the condition if it satisfy, it will proceed else it will again go in wait. Take care of spurious wake up.
+
+2. We can use unique_lock for passing argument in CV.wait and predicate lambda function
+
+----------- Code ------------------------
+
+#include <bits/stdc++.h>
+using namespace std;
+using namespace std::chrono;
+mutex m;
+condition_variable cv;
+int balance =  0;
+void addmoney(int andhapaisa)
+{
+    this_thread::sleep_for(seconds(2));
+    unique_lock<mutex> lock(m);
+    balance+=andhapaisa;
+    cv.notify_all();
+    cout<<"addmoney "<<balance<<endl;
+}
+void withdraw(int ghata)
+{
+  unique_lock<mutex> lock(m);
+  cv.wait(lock, [&ghata](){
+    return balance >= ghata;
+  });
+  balance-=ghata;
+  cout<<"withdraw "<<balance<<endl;
+}
+
+int main()
+{
+  auto start = high_resolution_clock::now();
+  thread t1(addmoney, 100);
+  thread t2(withdraw, 50);
+  thread t3(withdraw, 50);
+  t1.detach();
+  t2.detach();
+  t3.detach();
+  this_thread::sleep_for(seconds(5));
+  auto end = high_resolution_clock::now();
+  auto time = duration_cast<microseconds>(end - start);
+  cout<< time.count()/(int)1e6;
+  return 0;
+}
