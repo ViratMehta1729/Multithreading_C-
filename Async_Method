@@ -1,0 +1,28 @@
+1. Async method return future object run your function sync and async as per launch input
+2. future<int> f = async(launch::async, fun, variables); // launch::async - async create thread 
+                                                         // launch::deferred - lazy , calls your funcion in same thread when you try to retrieve the ouput value by f.get()
+                                                         // launch::async | launc::deferred - let OS to choose as per load
+3. f.get() // wait for computation to get completed
+
+---------------------------------snippet------------------------------------
+
+#include <bits/stdc++.h>
+using namespace std;
+using namespace std::chrono;
+
+int fun(int start, int end)
+{
+    cout<<"thread id of thread: "<<this_thread::get_id()<<endl;
+    int ans =0;
+    for(int i = start ; i<=end; i++)ans+=i;
+    return ans;
+}
+
+int main()
+{
+    auto start = high_resolution_clock::now();
+    future<int> f= async(launch::async, fun, 1, 10);
+    cout<<"main thread ID:"<<this_thread::get_id()<<endl;
+    cout<<f.get()<<endl;
+    return 0;
+}
