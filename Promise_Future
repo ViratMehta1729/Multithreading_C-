@@ -1,0 +1,44 @@
+1. promise and future can be used to retrieve data from thread synchronously 
+2. promise is passed by ref or move to thread function and future is retrieved via promise in parent
+3. promise is being set by thread and parent waits till thread complete and only can get value
+
+1. promise<int> p;   // Can retrieve int;
+2. future<int> f = p.get_future(); // Done at parent
+3. thread t(fun, move(p));  void fun(promise<int> &&p) // passing by refernce value
+4. thread t(fun, ref(p)); void fun(promise<int> &p) // passing by ref
+4. p.set_value(10) // done by thread
+5. f.get() // wait till thread set the promise
+
+
+--------------------------------------------------Snippet -------------------------------------------------------------------
+
+#include <bits/stdc++.h>
+
+using namespace std;
+using namespace std::chrono;
+
+void fun(promise<int> &p, int k)
+{
+    int ans =0;
+    for(int i =1; i<=k ;i++)
+    {
+        ans+=i;
+    }
+    this_thread::sleep_for(seconds(3));
+    p.set_value(ans);
+    return;
+}
+
+int main()
+{
+    auto start = high_resolution_clock::now();
+    promise<int> p;
+    future<int> f= p.get_future();
+    thread t(fun, ref(p), 10);
+    cout<<f.get()<<endl;
+    auto end = high_resolution_clock::now();
+    auto time = duration_cast<microseconds>(end - start);
+    cout<<"time: "<<time.count()/1e6;
+    t.join();
+    return 0;
+}
