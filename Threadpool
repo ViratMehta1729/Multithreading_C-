@@ -1,0 +1,72 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+using namespace std::chrono;
+
+class threadpool{
+    public:
+    threadpool(int k)
+    {
+        stop = false;
+        for(int i =0; i<k; i++)
+        {
+               workers.emplace_back([this]()
+              {
+                  while(true)
+                  {
+                    unique_lock<mutex> lock(m);
+                      cv.wait(lock,
+                        [this](){
+                           return q.size() || stop;
+                        });
+                      if(!q.size() && stop) break;
+                      auto task = move(q.front()); q.pop();
+                      lock.unlock();
+                      task();
+                  }
+                  
+              });
+        }
+    }
+    template <class F>
+    void enque(F&& fun)
+    {
+        unique_lock<mutex> lock(m);
+        q.push(forward<F>(fun));
+        lock.unlock();
+        cv.notify_one();
+    }
+    ~threadpool()
+    {
+        unique_lock<mutex> lock(m);
+        stop = true;
+        lock.unlock();
+        cv.notify_all();
+        for(auto &x: workers)
+        {
+            x.join();
+        }
+    }
+    
+    private:
+    vector<thread> workers;
+    mutex m;
+    queue<function<void()>> q;
+    condition_variable cv;
+    bool stop;
+};
+
+
+int main()
+{
+    threadpool tp(4);
+    for(int i =0;i<5; i++)
+    {
+        tp.enque([](){
+            cout<<this_thread::get_id()<<endl;
+            this_thread::sleep_for(seconds(1));
+        });
+    }
+    
+    return 0;
+}
