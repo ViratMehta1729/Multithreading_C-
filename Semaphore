@@ -1,0 +1,47 @@
+1. Semaphore is used to signal threads or limit sharing of shared resoruce across threads
+2. binary_semaphore is use to signal
+
+binary_semaphore b(0);
+
+b.release() // increment counter to 1 and signal if any thread is waiting for semaphore
+b.acquire // decremenet counter to 0 if its non zero and proceed else it waits
+
+
+----------------------code---------------------
+
+#include <bits/stdc++.h>
+#include <semaphore>
+using namespace std;
+using namespace std::chrono;
+
+std::binary_semaphore s1(0), s2(0), s3(0);
+
+void fun1()
+{
+    s1.acquire();
+    cout<<"thread 1 is running"<<endl;
+    this_thread::sleep_for(seconds(3));
+    s2.release();
+}
+
+void fun2()
+{
+    s2.acquire();
+    cout<<"thread 1 is running"<<endl;
+    this_thread::sleep_for(seconds(3));
+    s3.release();
+}
+
+int main()
+{
+    auto start = high_resolution_clock::now();
+    thread t1(fun1);
+    thread t2(fun2);
+    s1.release();
+    s3.acquire();
+    t1.join();
+    t2.join();
+    auto end = high_resolution_clock::now();
+    auto time = duration_cast<microseconds>(end - start);
+    cout<<time.count()/1e6;
+}
