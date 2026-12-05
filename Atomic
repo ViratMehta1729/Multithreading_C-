@@ -1,0 +1,6 @@
+1. To make variable operation atomic (Race free), we can use atomic container
+
+2. atomic<int> counter;
+
+counter++;
+counter--;
